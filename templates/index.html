@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echo — AI Voice Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.15);
+    --text: #f0f0f8;
+    --muted: #7a7a96;
+    --accent: #7c5cfc;
+    --accent-dim: rgba(124,92,252,0.15);
+    --accent-glow: rgba(124,92,252,0.35);
+    --teal: #2de0c4;
+    --teal-dim: rgba(45,224,196,0.12);
+    --danger: #fc5c7c;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  html { height: 100%; }
+
+  body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* --- Ambient grid background --- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,92,252,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,252,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* --- Radial glow top-center --- */
+  .glow-orb {
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 500px;
+    background: radial-gradient(ellipse at center, rgba(124,92,252,0.18) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  /* --- Header --- */
+  .header {
+    text-align: center;
+    width: 100%;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    border: 1px solid rgba(124,92,252,0.3);
+    border-radius: 100px;
+    padding: 4px 14px;
+    margin-bottom: 1.25rem;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .header h1 {
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #f0f0f8 30%, #7c5cfc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.6rem;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  /* --- Visualizer ring --- */
+  .visualizer-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+
+  .ring-1 { animation: ripple 3s ease-out infinite; }
+  .ring-2 { animation: ripple 3s ease-out infinite 0.6s; }
+  .ring-3 { animation: ripple 3s ease-out infinite 1.2s; }
+
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .visualizer-wrap.listening .ring {
+    border-color: var(--accent);
+  }
+
+  .visualizer-wrap.speaking .ring {
+    border-color: var(--teal);
+    animation-duration: 1.2s;
+  }
+
+  .mic-center {
+    position: relative;
+    z-index: 2;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    font-size: 26px;
+  }
+
+  .mic-center:hover {
+    background: var(--surface);
+    border-color: var(--accent);
+    transform: scale(1.06);
+  }
+
+  .mic-center.listening {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    animation: mic-pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes mic-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--accent-glow); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 12px transparent; }
+  }
+
+  .mic-icon {
+    width: 24px; height: 24px;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s;
+  }
+
+  .mic-center.listening .mic-icon { stroke: var(--accent); }
+
+  /* --- Input card --- */
+  .input-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .input-card:focus-within {
+    border-color: var(--border-hover);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--text);
+    resize: none;
+    min-height: 60px;
+    line-height: 1.6;
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  .input-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  .send-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .send-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .send-btn:active { transform: scale(0.97); }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .send-btn svg {
+    width: 15px; height: 15px;
+    fill: none; stroke: #fff;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* --- Response panel --- */
+  .response-panel {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .response-panel.has-answer {
+    border-color: rgba(45,224,196,0.2);
+  }
+
+  .panel-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    font-size: 15px;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border-hover);
+  }
+
+  .icon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .icon-btn svg {
+    width: 14px; height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .response-body {
+    padding: 1.25rem 1.5rem;
+    min-height: 100px;
+  }
+
+  .placeholder-text {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 14px;
+    opacity: 0.6;
+  }
+
+  #response-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.75;
+  }
+
+  /* --- Thinking animation --- */
+  .thinking-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: var(--mono);
+  }
+
+  .thinking-dots {
+    display: flex; gap: 4px;
+  }
+
+  .thinking-dots span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: think-bounce 1.4s infinite;
+  }
+
+  .thinking-dots span:nth-child(2) { animation-delay: 0.18s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes think-bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* --- Status bar --- */
+  .status-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .status-indicator {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #3b6d11;
+    transition: background 0.3s;
+  }
+
+  .status-indicator.thinking { background: #BA7517; }
+  .status-indicator.listening { background: var(--accent); }
+  .status-indicator.speaking { background: var(--teal); }
+  .status-indicator.error { background: var(--danger); }
+
+  .clear-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: none;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+  }
+  .clear-link:hover { opacity: 1; }
+
+  /* --- Suggestions --- */
+  .suggestions {
+    width: 100%;
+  }
+
+  .sug-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+
+  .sug-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+  }
+
+  .sug-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--sans);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    line-height: 1.4;
+  }
+
+  .sug-chip:hover {
+    background: var(--surface2);
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+
+  /* --- Error state --- */
+  .error-msg {
+    color: var(--danger);
+    font-size: 14px;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* --- Type-in animation --- */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .response-in { animation: fadeSlideUp 0.35s ease forwards; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .layout { padding: 2.5rem 1rem 4rem; }
+    .header h1 { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb" aria-hidden="true"></div>
+
+<main class="layout">
+
+  <header class="header">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      ECHO AI
+    </div>
+    <h1>Your voice,<br>amplified.</h1>
+    <p>Ask anything. Speak or type. Powered by Gemini &amp; Groq.</p>
+  </header>
+
+  <!-- Mic visualizer -->
+  <div class="visualizer-wrap" id="viz">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+    <button class="mic-center" id="mic-btn" aria-label="Click to speak">
+      <svg class="mic-icon" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="17" x2="12" y2="22"/>
+        <line x1="9" y1="22" x2="15" y2="22"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Input -->
+  <div class="input-card">
+    <div class="input-row">
+      <textarea id="question" rows="3" placeholder="What's on your mind? Try speaking or typing…"></textarea>
+    </div>
+    <div class="input-footer">
+      <span class="hint">⌘↵ to send</span>
+      <button class="send-btn" id="ask-btn">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Ask Echo
+      </button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span class="status-indicator" id="status-dot"></span>
+      <span id="status-text">Ready</span>
+    </div>
+    <button class="clear-link" id="clear-btn">clear all</button>
+  </div>
+
+  <!-- Response panel -->
+  <div class="response-panel" id="response-panel">
+    <div class="panel-topbar">
+      <span class="panel-label">response</span>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="speak-btn" disabled aria-label="Read aloud" title="Read aloud">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="icon-btn" id="stop-btn" disabled aria-label="Stop speaking" title="Stop">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+        </button>
+        <button class="icon-btn" id="copy-btn" disabled aria-label="Copy response" title="Copy">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="response-body">
+      <p class="placeholder-text" id="placeholder">Echo's response will appear here…</p>
+      <div id="response-text" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="suggestions" id="suggestions">
+    <p class="sug-label">try asking</p>
+    <div class="sug-grid">
+      <button class="sug-chip" onclick="useSuggestion(this)">What's the latest in AI research?</button>
+      <button class="sug-chip" onclick="useSuggestion(this)">Explain quantum entanglement simply</button>
+      <button class="sug-chip" onclick="useSuggestion(this)">Write me a haiku about the ocean</button>
+      <button class="sug-chip" onclick="useSuggestion(this)">What should I cook for dinner tonight?</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const questionEl = document.getElementById('question');
+const askBtn = document.getElementById('ask-btn');
+const micBtn = document.getElementById('mic-btn');
+const clearBtn = document.getElementById('clear-btn');
+const speakBtn = document.getElementById('speak-btn');
+const stopBtn = document.getElementById('stop-btn');
+const copyBtn = document.getElementById('copy-btn');
+const statusDot = document.getElementById('status-dot');
+const statusText = document.getElementById('status-text');
+const responsePanel = document.getElementById('response-panel');
+const placeholder = document.getElementById('placeholder');
+const responseText = document.getElementById('response-text');
+const viz = document.getElementById('viz');
+const suggestions = document.getElementById('suggestions');
+
+let lastAnswer = '';
+
+function setStatus(msg, state) {
+  statusText.textContent = msg;
+  statusDot.className = 'status-indicator' + (state ? ' ' + state : '');
+}
+
+function showPlaceholder() {
+  placeholder.style.display = '';
+  responseText.style.display = 'none';
+  responsePanel.classList.remove('has-answer');
+}
+
+function showResponse(html, isError) {
+  placeholder.style.display = 'none';
+  responseText.style.display = '';
+  responseText.className = 'response-in' + (isError ? ' error-msg' : '');
+  responseText.innerHTML = html;
+  responsePanel.classList.toggle('has-answer', !isError);
+}
+
+function showThinking() {
+  placeholder.style.display = 'none';
+  responseText.style.display = '';
+  responseText.className = '';
+  responseText.innerHTML = '<div class="thinking-wrap"><div class="thinking-dots"><span></span><span></span><span></span></div><span>thinking…</span></div>';
+  responsePanel.classList.remove('has-answer');
+}
+
+function setResponseBtns(on) {
+  speakBtn.disabled = !on;
+  copyBtn.disabled = !on;
+}
+
+function useSuggestion(el) {
+  questionEl.value = el.textContent;
+  questionEl.focus();
+}
+
+askBtn.addEventListener('click', async () => {
+  const q = questionEl.value.trim();
+  if (!q) { questionEl.focus(); return; }
+
+  askBtn.disabled = true;
+  setStatus('Thinking…', 'thinking');
+  showThinking();
+  setResponseBtns(false);
+  stopBtn.disabled = true;
+  suggestions.style.opacity = '0.4';
+
+  try {
+    const res = await fetch('/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    const data = await res.json();
+
+    if (data.answer) {
+      lastAnswer = data.answer;
+      showResponse(data.answer.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'));
+      setResponseBtns(true);
+      setStatus('Done', '');
+      suggestions.style.opacity = '1';
+    } else {
+      showResponse('&#9888; ' + (data.error || 'Something went wrong.'), true);
+      setStatus('Error', 'error');
+      suggestions.style.opacity = '1';
+    }
+  } catch (e) {
+    showResponse('&#9888; Could not reach the server.', true);
+    setStatus('Error', 'error');
+    suggestions.style.opacity = '1';
+  }
+
+  askBtn.disabled = false;
+});
+
+questionEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) askBtn.click();
+});
+
+clearBtn.addEventListener('click', () => {
+  questionEl.value = '';
+  lastAnswer = '';
+  showPlaceholder();
+  setResponseBtns(false);
+  stopBtn.disabled = true;
+  setStatus('Ready', '');
+  suggestions.style.opacity = '1';
+  viz.classList.remove('listening', 'speaking');
+  questionEl.focus();
+});
+
+micBtn.addEventListener('click', () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setStatus('Speech not supported', 'error'); return; }
+  const r = new SR();
+  r.lang = 'en-US';
+  r.onstart = () => {
+    micBtn.classList.add('listening');
+    viz.classList.add('listening');
+    setStatus('Listening…', 'listening');
+  };
+  r.onresult = e => {
+    questionEl.value = e.results[0][0].transcript;
+  };
+  r.onend = () => {
+    micBtn.classList.remove('listening');
+    viz.classList.remove('listening');
+    setStatus('Ready', '');
+  };
+  r.onerror = e => {
+    micBtn.classList.remove('listening');
+    viz.classList.remove('listening');
+    setStatus('Mic: ' + e.error, 'error');
+  };
+  r.start();
+});
+
+speakBtn.addEventListener('click', () => {
+  if (!lastAnswer) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastAnswer);
+  u.lang = 'en-US';
+  u.onstart = () => {
+    stopBtn.disabled = false;
+    viz.classList.add('speaking');
+    setStatus('Speaking…', 'speaking');
+  };
+  u.onend = u.onerror = () => {
+    stopBtn.disabled = true;
+    viz.classList.remove('speaking');
+    setStatus('Done', '');
+  };
+  speechSynthesis.speak(u);
+});
+
+stopBtn.addEventListener('click', () => {
+  speechSynthesis.cancel();
+  stopBtn.disabled = true;
+  viz.classList.remove('speaking');
+  setStatus('Stopped', '');
+});
+
+copyBtn.addEventListener('click', async () => {
+  if (!lastAnswer) return;
+  try {
+    await navigator.clipboard.writeText(lastAnswer);
+    const orig = copyBtn.innerHTML;
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg>';
+    setTimeout(() => { copyBtn.innerHTML = orig; }, 1500);
+  } catch {}
+});
+</script>
+
+</body>
+</html>
