@@ -68,3 +68,13 @@ document
     speechSynthesis.cancel();
 
 });
+document
+.getElementById("clear-btn")
+.addEventListener("click", async function(){
+
+    await fetch('/clear');
+
+    document.getElementById("response").innerHTML =
+    "History Cleared";
+
+});

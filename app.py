@@ -1,33 +1,47 @@
-from flask import Flask,render_template,request,jsonify
+from flask import Flask,render_template,request,jsonify,session
 import google.generativeai as genai
 from groq import Groq
 from dotenv import load_dotenv
 import os 
+import webbrowser
+from datetime import datetime
+import subprocess
 load_dotenv()
 app=Flask(__name__)
+app.secret_key='echo-ai-sc-k'
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 gemini_model=genai.GenerativeModel("gemini-2.5-flash")
 groq_api_key = os.getenv("GROQ_API_KEY")
 client=Groq(api_key=groq_api_key)
 
 def get_groq_response(question):
+    history = session.get('history', [])
+
+    conversation = ""
+
+    for chat in history[-5:]:
+        conversation += f"""
+            User: {chat['question']}
+            Assistant: {chat['answer']}
+            """
+    
     try:
         response = client.chat.completions.create(
             model="llama-3.3-70b-versatile",
             messages=[
                 {
-                    "role": "system",
-                    "content": """
-                    You are a voice assistant.
-                    Rules:
-                    - Responses will be spoken aloud.
-                    - Avoid markdown.
-                    - Avoid bullet points unless necessary.
-                    - Avoid emojis.
-                    - Keep answers concise and conversational.
-                    - Maximum 80 words.
+                    f"""
+                    You are Echo AI, a helpful voice assistant.
+
+                    Previous Conversation:
+                    {conversation}
+
+                    Current User Question:
+                    {question}
+
+                    Answer naturally, Dont use asteriks , dont use markdowns keep it in a simple chat .
                     """
-                },
+               },
                 {
                     "role": "user",
                     "content": question
@@ -41,19 +55,26 @@ def get_groq_response(question):
         return str(e), False
 
 def get_gemini_response(question):
+    history = session.get('history', [])
+
+    conversation = ""
+
+    for chat in history[-5:]:
+        conversation += f"""
+            User: {chat['question']}
+            Assistant: {chat['answer']}
+            """
+
     prompt = f"""
-    You are a voice assistant.
+    You are Echo AI, a helpful voice assistant.
 
-    Rules:
-    - Responses will be spoken aloud.
-    - Avoid markdown.
-    - Avoid bullet points unless necessary.
-    - Avoid emojis.
-    - Keep answers concise and conversational.
-    - Maximum 100 words.
+    Previous Conversation:
+    {conversation}
 
-    Question:
+    Current User Question:
     {question}
+
+    Answer naturally, Dont use asteriks , dont use markdowns keep it in a simple chat .
     """
     try:
         response = gemini_model.generate_content(prompt)
@@ -71,16 +92,37 @@ def get_ai_response(question):
     if success:
         return answer,True
     return "All AI providers failed. ", False
+def perform_action(command):
+
+    if 'youtube' in command.lower():
+
+        webbrowser.open("https://youtube.com")
+
+        return "Opening YouTube...", True
+
+    return "Unknown command", False
 
 @app.route('/')
 def home():
+    if 'history' not in session:
+        session['history']=[]
     return render_template('index.html')
 @app.route('/ask',methods=['POST'])
 def ask():
     data=request.json
-    question = data.get('question', '').strip()
+    
+    question = data.get('question', '').strip() 
     if question:
-        answer,success=get_ai_response(question)
+        if question.lower().startswith("open"):
+            answer ,success=perform_action(question)
+        else:
+            answer,success=get_ai_response(question)
+        history=session.get('history',[])
+        history.append({
+            "question":question,
+            "answer":answer
+        })
+        session['history']=history
         if success:
             return jsonify({"answer":answer}),200
         else:
@@ -88,5 +130,9 @@ def ask():
     else:
         return jsonify({"error":"Question is required"}),400
 
+@app.route('/clear')
+def clear():
+    session.pop('history',None)
+    return 'History cleared'
 if __name__=='__main__':
     app.run(debug=True)
