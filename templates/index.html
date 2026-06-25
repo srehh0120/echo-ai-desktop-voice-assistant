@@ -4,726 +4,500 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Echo AI</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root {
-      --bg:        #0D0F14;
-      --surface:   #1A1D27;
-      --border:    #2A2D3E;
-      --accent:    #6C63FF;
-      --accent-lo: rgba(108,99,255,0.12);
-      --accent-md: rgba(108,99,255,0.28);
-      --text:      #E8E6F0;
-      --muted:     #7B7A93;
-      --user-bg:   #1E2235;
-      --ai-bg:     #141720;
-      --danger:    #FF5C7A;
-      --success:   #3DFFA0;
-    }
-
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
-
-    /* ── LAYOUT ── */
-    .app {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      grid-template-rows: 100vh;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    /* ── SIDEBAR ── */
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 28px 20px;
-      gap: 0;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 36px;
-    }
-
-    .logo-icon {
-      width: 36px; height: 36px;
-      background: var(--accent);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .logo-icon svg { width: 18px; height: 18px; }
-
-    .logo-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: var(--text);
-    }
-
-    .logo-name span { color: var(--accent); }
-
-    .sidebar-label {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .sidebar-history {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-
-    .history-item {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 9px 12px;
-      cursor: pointer;
-      text-align: left;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-family: 'Inter', sans-serif;
-      transition: all 0.15s;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .history-item:hover {
-      background: var(--accent-lo);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .sidebar-footer { margin-top: 20px; }
-
-    .btn-clear {
-      width: 100%;
-      padding: 10px 14px;
-      background: transparent;
-      border: 1px solid var(--danger);
-      border-radius: 8px;
-      color: var(--danger);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.18s;
-    }
-
-    .btn-clear:hover { background: rgba(255,92,122,0.1); }
-    .btn-clear svg { width: 14px; height: 14px; }
-
-    /* ── MAIN PANEL ── */
-    .main {
+    body {
+      background: #f5f3ef;
+      color: #1c1c1a;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
     }
 
-    .topbar {
-      padding: 18px 28px;
-      border-bottom: 1px solid var(--border);
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-shrink: 0;
+      padding: 18px 28px;
+      background: #faf9f6;
+      border-bottom: 1px solid #e8e4dc;
     }
 
-    .topbar-title {
-      font-family: 'Space Grotesk', sans-serif;
+    .logo {
       font-size: 15px;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #1c1c1a;
     }
 
-    .status-pill {
+    .logo-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c9a96e;
+      margin-left: 5px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    .status {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: var(--accent-lo);
-      border: 1px solid var(--accent-md);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--accent);
+      gap: 16px;
     }
 
     .status-dot {
-      width: 6px; height: 6px;
-      background: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #9a9488;
+    }
+
+    .status-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      animation: pulse-dot 2s infinite;
+      background: #7fba8a;
     }
 
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.35; }
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #9a9488;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.15s;
     }
+    .btn-clear:hover { color: #1c1c1a; }
 
-    /* ── CHAT AREA ── */
-    .chat-scroll {
+    #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 28px 28px 120px;
+      padding: 36px 0 20px;
+      scroll-behavior: smooth;
+    }
+    #chat-container::-webkit-scrollbar { width: 0; }
+
+    .messages-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 28px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
+      gap: 20px;
     }
 
-    /* Empty state */
     .empty-state {
-      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      color: var(--muted);
-      padding-bottom: 80px;
+      min-height: 48vh;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .empty-monogram {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #f0ebe0;
+      border: 1px solid #e0d9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 300;
+      color: #c9a96e;
+      letter-spacing: -0.03em;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1c1c1a;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: #9a9488;
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 12px;
+      color: #6b6760;
+      background: #faf9f6;
+      border: 1px solid #e0d9cc;
+      padding: 6px 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
       user-select: none;
     }
-
-    .empty-state .big-icon {
-      width: 64px; height: 64px;
-      background: var(--accent-lo);
-      border: 1px solid var(--accent-md);
-      border-radius: 20px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 8px;
+    .chip:hover {
+      background: #f0ebe0;
+      border-color: #c9a96e;
+      color: #1c1c1a;
     }
 
-    .empty-state .big-icon svg { width: 30px; height: 30px; color: var(--accent); }
-
-    .empty-state h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .empty-state p { font-size: 14px; }
-
-    /* Message bubbles */
     .message {
       display: flex;
       flex-direction: column;
-      max-width: 720px;
-      gap: 6px;
-      animation: msg-in 0.22s ease;
+      gap: 4px;
+      animation: fadeUp 0.22s ease both;
     }
 
-    @keyframes msg-in {
+    @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    .message.user { align-self: flex-end; align-items: flex-end; }
-    .message.ai   { align-self: flex-start; align-items: flex-start; }
-
     .msg-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0 4px;
+      font-size: 11px;
+      color: #b0a99e;
+      font-weight: 400;
+    }
+    .message.user .msg-label { text-align: right; }
+
+    .bubble {
+      font-size: 14px;
+      line-height: 1.7;
     }
 
-    .msg-bubble {
-      padding: 13px 17px;
-      border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      word-break: break-word;
+    .message.user .bubble {
+      background: #1c1c1a;
+      color: #f5f3ef;
+      padding: 11px 15px;
+      border-radius: 16px 16px 4px 16px;
+      align-self: flex-end;
+      max-width: 82%;
     }
 
-    .message.user .msg-bubble {
-      background: var(--user-bg);
-      border: 1px solid var(--accent-md);
-      border-bottom-right-radius: 4px;
-      color: var(--text);
+    .message.ai .bubble {
+      background: #faf9f6;
+      color: #1c1c1a;
+      padding: 11px 15px;
+      border-radius: 16px 16px 16px 4px;
+      align-self: flex-start;
+      max-width: 90%;
+      border: 1px solid #e8e4dc;
     }
 
-    .message.ai .msg-bubble {
-      background: var(--ai-bg);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-      color: var(--text);
-    }
-
-    .msg-bubble.error { border-color: var(--danger); color: var(--danger); }
-
-    /* Typing indicator */
-    .typing-indicator {
-      display: none;
-      align-items: center;
-      gap: 5px;
-      padding: 14px 18px;
-      background: var(--ai-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      border-bottom-left-radius: 4px;
+    .typing-wrap {
+      display: flex;
+      gap: 4px;
+      padding: 13px 15px;
+      background: #faf9f6;
+      border: 1px solid #e8e4dc;
+      border-radius: 16px 16px 16px 4px;
+      align-self: flex-start;
       width: fit-content;
     }
 
-    .typing-indicator.active { display: flex; }
-
-    .typing-dot {
-      width: 6px; height: 6px;
-      background: var(--muted);
+    .dot {
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      animation: typing 1.2s infinite;
+      background: #c9a96e;
+      animation: blink 1.2s ease-in-out infinite;
     }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
 
-    @keyframes typing {
-      0%, 80%, 100% { transform: scale(1); opacity: 0.4; }
-      40%           { transform: scale(1.3); opacity: 1; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; }
+      40% { opacity: 1; }
     }
 
-    /* ── BOTTOM BAR ── */
-    .bottom-bar {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      padding: 16px 28px 22px;
-      background: linear-gradient(to top, var(--bg) 70%, transparent);
+    .input-bar {
+      background: #faf9f6;
+      border-top: 1px solid #e8e4dc;
+      padding: 14px 28px 20px;
+    }
+
+    .input-inner {
+      max-width: 640px;
+      margin: 0 auto;
       display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .input-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0 12px;
-      transition: border-color 0.18s;
       gap: 8px;
+      align-items: flex-end;
     }
-
-    .input-wrap:focus-within { border-color: var(--accent); }
 
     #question-input {
       flex: 1;
-      background: transparent;
-      border: none;
+      background: #ffffff;
+      border: 1px solid #e0d9cc;
+      border-radius: 12px;
+      color: #1c1c1a;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      resize: none;
       outline: none;
-      padding: 14px 0;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 14.5px;
+      min-height: 42px;
+      max-height: 120px;
+      line-height: 1.55;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #question-input::placeholder { color: #b0a99e; }
+    #question-input:focus {
+      border-color: #c9a96e;
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.12);
     }
 
-    #question-input::placeholder { color: var(--muted); }
-
-    .btn-send {
-      width: 36px; height: 36px;
-      background: var(--accent);
-      border: none;
-      border-radius: 9px;
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid #e0d9cc;
+      background: #ffffff;
+      color: #9a9488;
       cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      transition: opacity 0.15s, transform 0.1s;
+      transition: all 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .icon-btn:hover { color: #1c1c1a; border-color: #b0a99e; }
+    .icon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #send-btn {
+      background: #1c1c1a;
+      border-color: #1c1c1a;
+      color: #f5f3ef;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    #send-btn:hover { background: #333330; border-color: #333330; }
+    #send-btn:disabled { background: #c5bfb5; border-color: #c5bfb5; }
+
+    #mic-btn.listening {
+      background: #fdf6ec;
+      border-color: #c9a96e;
+      color: #c9a96e;
     }
 
-    .btn-send:hover { opacity: 0.85; }
-    .btn-send:active { transform: scale(0.94); }
-    .btn-send svg { width: 16px; height: 16px; color: #fff; }
-
-    /* ── MIC BUTTON ── */
-    .mic-wrap {
-      position: relative;
-      width: 52px; height: 52px;
-      flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    .sonar-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      opacity: 0;
-    }
-
-    .mic-wrap.listening .sonar-ring { animation: sonar 1.2s ease-out infinite; }
-    .mic-wrap.listening .sonar-ring:nth-child(2) { animation-delay: 0.4s; }
-    .mic-wrap.listening .sonar-ring:nth-child(3) { animation-delay: 0.8s; }
-
-    @keyframes sonar {
-      0%   { transform: scale(1); opacity: 0.7; }
-      100% { transform: scale(2.1); opacity: 0; }
-    }
-
-    .btn-mic {
-      position: relative;
-      z-index: 1;
-      width: 52px; height: 52px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: all 0.18s;
-    }
-
-    .btn-mic svg { width: 20px; height: 20px; color: var(--muted); transition: color 0.18s; }
-    .btn-mic:hover { border-color: var(--accent); background: var(--accent-lo); }
-    .btn-mic:hover svg { color: var(--accent); }
-    .mic-wrap.listening .btn-mic {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-    .mic-wrap.listening .btn-mic svg { color: #fff; }
-
-    /* ── TOAST ── */
-    .toast {
+    #toast {
       position: fixed;
-      bottom: 100px;
+      bottom: 84px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13.5px;
-      padding: 10px 18px;
-      border-radius: 10px;
+      transform: translateX(-50%) translateY(8px);
+      background: #1c1c1a;
+      color: #f5f3ef;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 8px;
       opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
       pointer-events: none;
-      transition: all 0.22s;
       white-space: nowrap;
-      z-index: 99;
     }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ── SCROLLBAR ── */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 640px) {
-      .app { grid-template-columns: 1fr; }
-      .sidebar { display: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .sonar-ring, .status-dot, .typing-dot { animation: none !important; }
+    @media (max-width: 560px) {
+      header, .input-bar { padding-left: 18px; padding-right: 18px; }
+      .messages-inner { padding: 0 18px; }
     }
   </style>
 </head>
 <body>
 
-<div class="app">
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="logo">
-      <div class="logo-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-          <line x1="12" y1="19" x2="12" y2="22"/>
-        </svg>
+<header>
+  <div class="logo">Echo<span class="logo-dot"></span></div>
+  <div class="status">
+    <span class="status-dot">Ready</span>
+    <button class="btn-clear" onclick="clearHistory()">Clear</button>
+  </div>
+</header>
+
+<div id="chat-container">
+  <div class="messages-inner" id="messages">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-monogram">E</div>
+      <div>
+        <div class="empty-title">How can I help you?</div>
+        <p class="empty-sub">Ask me anything, or give a command like "open YouTube" or "search…"</p>
       </div>
-      <div class="logo-name">Echo<span>AI</span></div>
-    </div>
-
-    <div class="sidebar-label">Conversation</div>
-    <div class="sidebar-history" id="sidebar-history">
-      <!-- filled by JS -->
-    </div>
-
-    <div class="sidebar-footer">
-      <button class="btn-clear" onclick="clearHistory()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6l-1 14H6L5 6"/>
-          <path d="M10 11v6M14 11v6"/>
-          <path d="M9 6V4h6v2"/>
-        </svg>
-        Clear Chat
-      </button>
-    </div>
-  </aside>
-
-  <!-- MAIN -->
-  <main class="main">
-    <div class="topbar">
-      <span class="topbar-title">Voice Assistant</span>
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        Gemini 2.5 Flash
+      <div class="chips">
+        <div class="chip" onclick="fillSuggestion('What can you do?')">What can you do?</div>
+        <div class="chip" onclick="fillSuggestion('Open YouTube')">Open YouTube</div>
+        <div class="chip" onclick="fillSuggestion('Search AI news today')">Search AI news</div>
+        <div class="chip" onclick="fillSuggestion('Tell me something interesting')">Surprise me</div>
       </div>
     </div>
-
-    <div class="chat-scroll" id="chat-scroll">
-      <div class="empty-state" id="empty-state">
-        <div class="big-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
-          </svg>
-        </div>
-        <h2>Ask Echo anything</h2>
-        <p>Tap the mic or type your question below.</p>
-      </div>
-
-      <!-- messages injected here -->
-
-      <div class="message ai" id="typing-msg" style="display:none">
-        <div class="msg-label">Echo AI</div>
-        <div class="typing-indicator active">
-          <div class="typing-dot"></div>
-          <div class="typing-dot"></div>
-          <div class="typing-dot"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM BAR -->
-    <div class="bottom-bar">
-      <!-- mic -->
-      <div class="mic-wrap" id="mic-wrap">
-        <div class="sonar-ring"></div>
-        <div class="sonar-ring"></div>
-        <div class="sonar-ring"></div>
-        <button class="btn-mic" id="btn-mic" onclick="toggleMic()" title="Hold to speak">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="input-wrap">
-        <input
-          id="question-input"
-          type="text"
-          placeholder="Type a message…"
-          autocomplete="off"
-          onkeydown="if(event.key==='Enter') sendQuestion()"
-        />
-        <button class="btn-send" onclick="sendQuestion()" title="Send">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"/>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </main>
+  </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="input-bar">
+  <div class="input-inner">
+    <textarea id="question-input" rows="1" placeholder="Ask anything…" autocomplete="off"></textarea>
+    <button class="icon-btn" id="mic-btn" title="Voice input" onclick="toggleMic()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <rect x="9" y="1" width="6" height="11" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="21" x2="12" y2="17"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="send-btn" title="Send" onclick="sendMessage()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5"/>
+        <polyline points="5 12 12 5 19 12"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
 
 <script>
-  /* ─── State ─── */
-  let isListening = false;
-  let recognition  = null;
-  let chatMessages = []; // [{role, text}]
+  const input = document.getElementById('question-input');
+  const sendBtn = document.getElementById('send-btn');
+  const messages = document.getElementById('messages');
+  const emptyState = document.getElementById('empty-state');
 
-  /* ─── Render chat ─── */
-  function renderChat() {
-    const scroll   = document.getElementById('chat-scroll');
-    const empty    = document.getElementById('empty-state');
-    const typingEl = document.getElementById('typing-msg');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
 
-    // remove old messages (keep empty-state and typing)
-    [...scroll.querySelectorAll('.message:not(#typing-msg)')].forEach(el => el.remove());
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
 
-    if (chatMessages.length === 0) {
-      empty.style.display = 'flex';
-    } else {
-      empty.style.display = 'none';
-      chatMessages.forEach(m => {
-        const div = document.createElement('div');
-        div.className = `message ${m.role}`;
-        div.innerHTML = `
-          <div class="msg-label">${m.role === 'user' ? 'You' : 'Echo AI'}</div>
-          <div class="msg-bubble ${m.error ? 'error' : ''}">${escHtml(m.text)}</div>
-        `;
-        scroll.insertBefore(div, typingEl);
-      });
-    }
+  function hideEmpty() { if (emptyState) emptyState.style.display = 'none'; }
+  function scrollBottom() { document.getElementById('chat-container').scrollTop = 9999; }
+  function now() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
-    // Scroll to bottom
-    scroll.scrollTop = scroll.scrollHeight;
+  function appendMessage(role, text) {
+    hideEmpty();
+    const wrap = document.createElement('div');
+    wrap.className = `message ${role}`;
 
-    renderSidebar();
+    const label = document.createElement('div');
+    label.className = 'msg-label';
+    label.textContent = role === 'user' ? `You · ${now()}` : `Echo · ${now()}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+
+    wrap.appendChild(label);
+    wrap.appendChild(bubble);
+    messages.appendChild(wrap);
+    scrollBottom();
   }
 
-  function renderSidebar() {
-    const hist = document.getElementById('sidebar-history');
-    const userMsgs = chatMessages.filter(m => m.role === 'user');
-    hist.innerHTML = userMsgs.length
-      ? userMsgs.map(m => `<button class="history-item" title="${escHtml(m.text)}">${escHtml(m.text)}</button>`).join('')
-      : `<span style="font-size:12px;color:var(--muted);padding:4px">No messages yet</span>`;
+  function appendTyping() {
+    hideEmpty();
+    const wrap = document.createElement('div');
+    wrap.className = 'message ai';
+    wrap.id = 'typing-msg';
+    const dots = document.createElement('div');
+    dots.className = 'typing-wrap';
+    dots.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    wrap.appendChild(dots);
+    messages.appendChild(wrap);
+    scrollBottom();
   }
 
-  function setTyping(visible) {
-    document.getElementById('typing-msg').style.display = visible ? 'flex' : 'none';
-    if (visible) document.getElementById('chat-scroll').scrollTop = 9999;
+  function removeTyping() { const el = document.getElementById('typing-msg'); if (el) el.remove(); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
   }
 
-  function escHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-
-  /* ─── Send question ─── */
-  async function sendQuestion(text) {
-    const input = document.getElementById('question-input');
-    const question = (text || input.value).trim();
+  async function sendMessage() {
+    const question = input.value.trim();
     if (!question) return;
-
     input.value = '';
-    chatMessages.push({ role: 'user', text: question });
-    renderChat();
-    setTyping(true);
-
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+    appendMessage('user', question);
+    appendTyping();
     try {
-      const res  = await fetch('/ask', {
+      const res = await fetch('/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question })
       });
       const data = await res.json();
-
-      setTyping(false);
-
-      if (res.ok) {
-        chatMessages.push({ role: 'ai', text: data.answer });
-        speakAnswer(data.answer);
-      } else {
-        chatMessages.push({ role: 'ai', text: data.error || 'Something went wrong.', error: true });
-      }
-    } catch (err) {
-      setTyping(false);
-      chatMessages.push({ role: 'ai', text: 'Network error. Please try again.', error: true });
-    }
-
-    renderChat();
+      removeTyping();
+      if (res.ok) { appendMessage('ai', data.answer); speakText(data.answer); }
+      else showToast(data.error || 'Something went wrong.');
+    } catch { removeTyping(); showToast('Network error.'); }
+    sendBtn.disabled = false;
+    input.focus();
   }
 
-  /* ─── TTS ─── */
-  function speakAnswer(text) {
+  async function clearHistory() {
+    await fetch('/clear');
+    messages.innerHTML = '';
+    messages.appendChild(emptyState);
+    emptyState.style.display = '';
+  }
+
+  function fillSuggestion(text) { input.value = text; input.focus(); }
+
+  function speakText(text) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.rate  = 1.05;
-    utt.pitch = 1;
-    window.speechSynthesis.speak(utt);
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
   }
 
-  /* ─── Mic / STT ─── */
+  let recognition = null, isListening = false;
+
   function toggleMic() {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      showToast('Speech recognition not supported in this browser.');
-      return;
-    }
-
-    if (isListening) {
-      stopListening();
-    } else {
-      startListening();
-    }
-  }
-
-  function startListening() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast('Voice not supported in this browser.'); return; }
+    const micBtn = document.getElementById('mic-btn');
+    if (isListening) { recognition && recognition.stop(); return; }
     recognition = new SR();
     recognition.lang = 'en-US';
     recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      isListening = true;
-      document.getElementById('mic-wrap').classList.add('listening');
-      showToast('Listening…');
+    recognition.onstart = () => { isListening = true; micBtn.classList.add('listening'); };
+    recognition.onresult = e => {
+      input.value = e.results[0][0].transcript;
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+      sendMessage();
     };
-
-    recognition.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
-      document.getElementById('question-input').value = transcript;
-      sendQuestion(transcript);
-    };
-
-    recognition.onerror = (e) => {
-      showToast('Mic error: ' + e.error);
-    };
-
-    recognition.onend = () => {
-      isListening = false;
-      document.getElementById('mic-wrap').classList.remove('listening');
-    };
-
-    recognition.start();
+    recognition.onerror = () => showToast('Could not capture voice.');
+    recognition.onend = () => { isListening = false; micBtn.classList.remove('listening'); };
+    recognition.start();  
   }
-
-  function stopListening() {
-    if (recognition) recognition.stop();
-    isListening = false;
-    document.getElementById('mic-wrap').classList.remove('listening');
-  }
-
-  /* ─── Clear history ─── */
-  async function clearHistory() {
-    try {
-      await fetch('/clear');
-    } catch (_) {}
-    chatMessages = [];
-    renderChat();
-    showToast('Chat cleared.');
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-  }
-
-  /* ─── Toast ─── */
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
-  }
-
-  /* ─── Init ─── */
-  renderChat();
 </script>
 </body>
 </html>

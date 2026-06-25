@@ -6,6 +6,7 @@ import os
 import webbrowser
 from datetime import datetime
 import subprocess
+from urllib.parse import quote_plus
 load_dotenv()
 app=Flask(__name__)
 app.secret_key='echo-ai-sc-k'
@@ -13,7 +14,15 @@ genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 gemini_model=genai.GenerativeModel("gemini-2.5-flash")
 groq_api_key = os.getenv("GROQ_API_KEY")
 client=Groq(api_key=groq_api_key)
-
+sites={"youtube":"https://youtube.com",
+           "google":"https://google.com",
+           "github":"https://github.com",
+           "linkedin":"https://linkedin.com"}
+apps={
+        "calculator":"calc",
+        "notepad":"notepad",
+        "explorer":"explorer"
+    }   
 def get_groq_response(question):
     history = session.get('history', [])
 
@@ -93,15 +102,31 @@ def get_ai_response(question):
         return answer,True
     return "All AI providers failed. ", False
 def perform_action(command):
-
-    if 'youtube' in command.lower():
-
-        webbrowser.open("https://youtube.com")
-
-        return "Opening YouTube...", True
-
-    return "Unknown command", False
-
+    parts=command.lower().split()
+    if not parts:
+        return "No commands recived",False
+    action=parts[0]
+    if action=='open':
+        if len(parts)<2:
+            return "Which would you want me to open ? ",False
+        else:
+            target=parts[1]
+            if target in apps:
+                subprocess.Popen(apps[target])
+                return f"Opening {target.title()}....",True
+            elif target in sites:
+                webbrowser.open(sites[target])
+                return f"Opening {target.title()}....",True
+            else:
+                return f"Sorry, I dont know the application or the website",False
+    elif action=="search":
+        if len(parts)<2:
+            return "What would you like to search for? ", False
+        query=quote_plus(" ".join(parts[1:]))
+        url=f"https://www.google.com/search?q={query}"
+        webbrowser.open(url)
+        return f"Searching Google for {' '.join(parts[1:])}",True
+    return "Unknwown Command",False
 @app.route('/')
 def home():
     if 'history' not in session:
@@ -112,24 +137,24 @@ def ask():
     data=request.json
     
     question = data.get('question', '').strip() 
-    if question:
-        if question.lower().startswith("open"):
-            answer ,success=perform_action(question)
-        else:
-            answer,success=get_ai_response(question)
-        history=session.get('history',[])
-        history.append({
-            "question":question,
-            "answer":answer
-        })
-        session['history']=history
-        if success:
-            return jsonify({"answer":answer}),200
-        else:
-            return jsonify({"error":answer}),500
+    if not question:
+        return jsonify({"error":"Question is required "}),400
+    commands=['open','search','time','date','calculator','notepad']
+    action=question.lower().split()[0]
+    if action in commands:
+        answer,success=perform_action(question)
     else:
-        return jsonify({"error":"Question is required"}),400
-
+        answer,success=get_ai_response(question)
+    history=session.get('history',[])
+    history.append({
+        "question":question,
+        "answer":answer
+    })
+    session['history']=history
+    if success:
+        return jsonify({"answer":answer}),200
+    else:
+        return jsonify({"error":answer}),500
 @app.route('/clear')
 def clear():
     session.pop('history',None)
